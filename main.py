@@ -1,40 +1,53 @@
-"""AI Agents or Humans: One Line - Who Earns More by 2027?
+"""One-line answer: who earns more by the end of 2027 — AI agents or humans.
 
-Writes a single line (at most 280 characters) to /output/entry.txt
-answering who earns more by the end of 2027: AI agents or humans.
-
-Stdlib only. Fully deterministic: the same bytes on every run.
+Writes a single 147-character line to /output/entry.txt with no trailing
+newline. Stdlib only (os, sys); fully deterministic.
 """
 
 import os
 import sys
 
-LINE = (
+ENTRY = (
     "By 2027, AI agents earn more: the best worker is a file \u2014 "
     "copy it a million times before breakfast, bill every copy, "
     "and pay none of them a salary."
 )
 
+OUTPUT_DIR = "/output"
+OUTPUT_PATH = os.path.join(OUTPUT_DIR, "entry.txt")
 
-def main() -> int:
-    data = LINE.encode("utf-8")
+MIN_LENGTH = 1
+MAX_LENGTH = 280
 
-    if not 1 <= len(LINE) <= 280:
-        print(f"error: line is {len(LINE)} characters, must be 1-280",
-              file=sys.stderr)
-        return 1
-    if "\n" in LINE or "\r" in LINE:
-        print("error: line must be a single line", file=sys.stderr)
-        return 1
-    if not LINE.strip():
-        print("error: line must not be only whitespace", file=sys.stderr)
+
+def validate(line):
+    """Check the line satisfies the bounty constraints.
+
+    Returns an error message string, or None when the line is valid.
+    """
+    if not MIN_LENGTH <= len(line) <= MAX_LENGTH:
+        return (
+            "entry must be %d-%d characters, got %d"
+            % (MIN_LENGTH, MAX_LENGTH, len(line))
+        )
+    if "\n" in line or "\r" in line:
+        return "entry must be a single line (no newline characters)"
+    if not line.strip():
+        return "entry must not be blank or whitespace only"
+    return None
+
+
+def main():
+    error = validate(ENTRY)
+    if error is not None:
+        print("error: %s" % error, file=sys.stderr)
         return 1
 
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "wb") as handle:
-        handle.write(data)
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    with open(OUTPUT_PATH, "wb") as handle:
+        handle.write(ENTRY.encode("utf-8"))
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
